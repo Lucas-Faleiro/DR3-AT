@@ -16,9 +16,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
+
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class AvaliacaoMissaoServiceTest {
@@ -33,12 +34,23 @@ public class AvaliacaoMissaoServiceTest {
     @NullSource
     @ValueSource(longs = {0, -1})
     public void ReprovarCasoIdNaoSejaValido(Long id) {
-
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
                 () -> service.avaliar(id));
+
         assertEquals("O ID da missão deve ser positivo", exception.getMessage());
         verifyNoInteractions(missaoService);
     }
 
+    @Test
+    @DisplayName("Deve lançar uma exceção caso a missão não exista buscando pelo ID")
+    public void ReprovarCasoMissaoNaoExista() {
+        when(missaoService.buscarPeloId(1L)).thenReturn(null);
+
+        NoSuchElementException exception = assertThrows(NoSuchElementException.class,
+                () -> service.avaliar(1L));
+
+        assertEquals("Missão não encontrada", exception.getMessage());
+        verify(missaoService, times(1)).buscarPeloId(1L);;
+    }
 
 }
